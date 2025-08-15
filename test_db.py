@@ -1,23 +1,25 @@
 import pymysql
 
 # Configuración de la base de datos
-db_host = "TU_DIRECCION_RDS"
-db_user = "TU_USUARIO_RDS"
-db_password = "TU_CONTRASEÑA_RDS"
-db_name = "TU_BASE_DE_DATOS" # O el nombre por defecto
+db_host = ".....rds.amazonaws.com"
+db_user = "admin"
+db_password = "password"
+db_name = "mi_pr" # O el nombre por defecto
 
 try:
-    # Conecta a la base de datos
-    conn = pymysql.connect(
-        host=db_host,
-        user=db_user,
-        password=db_password,
-        database=db_name,
-        connect_timeout=5
-    )
-    message = "¡Conexión a la Base de Datos Exitosa!"
-except Exception as e:
-    message = f"Conexión fallida: {e}"
+    conn = pymysql.connect(host=db_host, user=db_user, password=db_password, database=db_name)
+    cursor = conn.cursor()
 
-# Simplemente imprime el mensaje en la consola
-print(message)
+    # Ejecuta una consulta para obtener los nombres de los usuarios
+    cursor.execute("SELECT nombre FROM usuarios")
+    results = cursor.fetchall()
+
+    print("Usuarios encontrados:")
+    for row in results:
+        print(f"- {row[0]}")
+
+except Exception as e:
+    print(f"Error: {e}")
+finally:
+    if 'conn' in locals() and conn.open:
+        conn.close()
