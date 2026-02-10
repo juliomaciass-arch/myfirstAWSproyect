@@ -1,35 +1,38 @@
-# Project: Deploying a Dynamic Web Application on AWS
-This project demonstrates the ability to set up a basic, functional application architecture on the Amazon Web Services (AWS) cloud. The application consists of a web server that connects to a database to retrieve and display data dynamically.
+# Deploying a Dynamic Web Application on AWS (EC2 + RDS)
 
-# Architecture and AWS Services
-The application's architecture is composed of two main AWS services:
+## Overview
+Small end-to-end deployment of a dynamic web app on AWS: a web server on EC2 connects to a MySQL database on RDS and renders data.
 
-Amazon EC2 (Elastic Compute Cloud): A virtual machine instance used as the web server.
+## Architecture
+- EC2: web server (Python app).
+- RDS (MySQL): persistent database.
+- Security Groups: only allow required traffic between EC2 and RDS.
 
-Amazon RDS (Relational Database Service): A managed MySQL database used to store the application's data.
+> Diagram (recommended):
+EC2 (App) ---> (3306) ---> RDS (MySQL)
 
-Communication between the EC2 server and the RDS database is managed through Security Groups, which act as virtual firewalls to control network traffic and ensure secure access.
+## What I learned
+- VPC/Security Groups basics for least-privilege connectivity.
+- Practical DB bootstrapping (schema + table + CRUD).
+- Dependency management on Linux environments.
 
-Key Learnings and Commands
-This section outlines the main commands and lessons learned while deploying the application.
+## How to run (high level)
+1) Create RDS MySQL instance + note endpoint.
+2) Create EC2 instance and allow outbound to RDS; allow inbound HTTP/SSH as needed.
+3) Configure app environment variables (see `.env.example`).
+4) Run the app and verify it reads/writes to MySQL.
 
-For the EC2 Instance (Web Server):
+## Repo structure
+- `app/` : web application code
+- `db/`  : schema / migration scripts
+- `docs/`: notes + screenshots
 
-Bash
+## Notes on commands
+Instead of listing raw commands, I keep them as scripts:
+- `scripts/ec2_setup.sh`
+- `scripts/db_init.sql`
 
-sudo apt install -y python3 python3-pip
-sudo apt install -y python3-pymysql
-python3 test_db.py
-Lesson Learned: Installing Python libraries with apt rather than pip to avoid conflicts in a system-managed environment.
-
-For the MySQL Database (on RDS):
-
-Bash
-
-mysql -h YOUR_RDS_ENDPOINT -u YOUR_RDS_USER -p
-CREATE DATABASE my_project;
-USE my_project;
-CREATE TABLE users (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100));
-Lesson Learned: Understanding SQL syntax and the importance of a semicolon (;) to terminate commands, as well as distinguishing between the database endpoint and the database name.
-
-This project showcases hands-on experience in cloud infrastructure setup, a fundamental skill for any cloud or DevOps role.
+## Next improvements
+- [ ] Dockerize and add `docker-compose` for local dev
+- [ ] Add basic CI (lint/test)
+- [ ] Add Terraform to provision EC2/RDS (optional)
